@@ -2,144 +2,121 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Overhead</title>
+<meta name="description" content="Live aircraft near you: the nearest airliner with its route, and the ten closest planes of any kind.">
+<meta name="theme-color" content="#1c2632">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Overhead">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Barlow:wght@600;700&family=Libre+Franklin:wght@700;800&family=Montserrat:wght@700;800&family=Nunito:wght@800;900&family=Jost:wght@600;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Archivo+Black&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f14);--ink:light-dark(#0b1220,#e7ecf1);--mute:light-dark(#566170,#97a3b0);--line:light-dark(#e2e6ea,#1e2630);--soft:light-dark(#f2f4f6,#121920);--focus:#2f7cf6}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f14);--ink:light-dark(#0b1220,#e7ecf1);--mute:light-dark(#566170,#97a3b0);--line:light-dark(#e2e6ea,#1e2630);--soft:light-dark(#f2f4f6,#121920);--focus:#2f7cf6;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--g:20px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 a{color:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;padding-block:18px 16px}
-.brand h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;letter-spacing:-.02em}
-.place{margin:4px 0 0;color:var(--mute);font-size:15px}
-.loc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1 1 420px;justify-content:flex-end}
-.loc input[type=text]{flex:1 1 220px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:16px}
-.btn{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn svg{width:18px;height:18px}
-.btn[aria-busy=true]{opacity:.6;pointer-events:none}
-.opts{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;width:100%;justify-content:flex-end;color:var(--mute);font-size:14px}
-.opts label{display:inline-flex;gap:8px;align-items:center;min-height:32px}
-.opts select{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:14px}
-.opts input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
-.msg{width:100%;margin:0;font-size:14px;color:#c2410c;min-height:0}
+/* ---- app grid: one layout per screen shape ---- */
+.app{--a-bg:#1c2632;--a-ink:#fff;--a-ac:#8fb6e0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "scope" "list";min-height:100dvh}
+.band{background:var(--a-bg);color:var(--a-ink);transition:background-color .7s ease,color .7s ease}
+.hero{grid-area:hero;container-type:inline-size;padding:calc(var(--st) + 10px) max(var(--g),var(--sr)) 22px max(var(--g),var(--sl))}
+.scope{grid-area:scope;--fit:0;display:grid;place-items:center;padding:4px max(var(--g),var(--sr)) 30px max(var(--g),var(--sl))}
+.list{grid-area:list;container-type:inline-size;padding:26px max(var(--g),var(--sr)) calc(var(--sb) + 18px) max(var(--g),var(--sl))}
+.hero>*,.list>*{max-width:760px;margin-inline:auto}
+/* phone landscape, wide Split View in landscape, short laptop windows: details | radar, list below */
+@media (min-width:600px) and (orientation:landscape){
+  .app{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"hero scope" "list list"}
+  .hero{padding-right:12px}
+  .scope{padding:calc(var(--st) + 18px) max(var(--g),var(--sr)) 24px 8px;align-items:start}
+  .hero>*{margin-inline:0}
+  #radar{position:sticky;top:calc(var(--st) + 14px)}
+}
+/* tall and medium width (inner display rotated, 2/3 Split View): details on top, radar | list below */
+@media (min-width:600px) and (orientation:portrait){
+  .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hero hero" "scope list"}
+  .scope{align-items:start;padding:20px 10px calc(var(--sb) + 24px) max(var(--g),var(--sl))}
+  .list{padding:20px max(var(--g),var(--sr)) calc(var(--sb) + 18px) 16px}
+  #radar{position:sticky;top:calc(var(--st) + 14px)}
+}
+/* inner display open, laptops, tablets: three panes that fit the screen */
+@media (min-width:860px) and (min-height:520px){
+  .app{height:100dvh;min-height:0;grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr) minmax(300px,.95fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"hero scope list"}
+  .hero,.list{overflow-y:auto;overscroll-behavior:contain}
+  .hero{padding:calc(var(--st) + 12px) 16px calc(var(--sb) + 18px) max(26px,var(--sl))}
+  .scope{--fit:1;align-items:center;padding:calc(var(--st) + 14px) 10px calc(var(--sb) + 14px)}
+  .list{padding:calc(var(--st) + 18px) max(22px,var(--sr)) 0 22px}
+  .hero>*,.list>*{margin-inline:0}
+  .foot{position:sticky;bottom:0;background:var(--bg);padding-bottom:calc(var(--sb) + 12px)}
+}
+/* half-folded like a book: details on the left page, radar and list on the right (Safari's Viewport Segments) */
+@media (horizontal-viewport-segments:2){
+  .app{height:100dvh;min-height:0;grid-template-columns:env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);column-gap:calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hero scope" "hero list"}
+  .hero,.list{overflow-y:auto}
+  .scope{--fit:1;padding:calc(var(--st) + 12px) max(16px,var(--sr)) 8px 16px}
+  .list{padding:14px max(16px,var(--sr)) 0 16px}
+  .foot{position:sticky;bottom:0;background:var(--bg);padding-bottom:calc(var(--sb) + 12px)}
+}
+/* half-folded like a laptop: details on the top half, radar and list on the bottom half */
+@media (vertical-viewport-segments:2){
+  .app{height:100dvh;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:env(viewport-segment-height 0 0) env(viewport-segment-height 0 1);row-gap:calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0));grid-template-areas:"hero hero" "scope list"}
+  .hero,.list{overflow-y:auto}
+  .scope{--fit:1;padding:10px}
+  .list{padding-bottom:0}
+  .foot{position:sticky;bottom:0;background:var(--bg);padding-bottom:calc(var(--sb) + 12px)}
+}
+</style>
+
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.brand h1{margin:0;font-size:21px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.place{margin:2px 0 0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;gap:8px;flex:none}
+.ib{position:relative;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--a-ink) 14%,transparent);color:var(--a-ink)}
+.ib svg{width:20px;height:20px}
+.ib[aria-busy=true]{opacity:.55;pointer-events:none}
+.ib[aria-expanded=true]{background:var(--a-ink);color:var(--a-bg)}
+.ib .dot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--a-ac);box-shadow:0 0 0 2px var(--a-bg)}
+.search{display:flex;gap:8px;margin-top:10px}
+.search[hidden]{display:none}
+.search input{flex:1;height:46px;border:0;border-radius:12px;padding:0 14px;font-size:16px;background:color-mix(in srgb,var(--a-ink) 13%,transparent);color:var(--a-ink)}
+.search input::placeholder{color:color-mix(in srgb,var(--a-ink) 62%,transparent)}
+.search .go{height:46px;padding:0 18px;border:0;border-radius:12px;font-weight:700;background:var(--a-ink);color:var(--a-bg)}
+.search .go[aria-busy=true]{opacity:.6}
+.msg{margin:10px 0 0;font-size:14px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--a-ink) 14%,transparent)}
 .msg:empty{display:none}
-</style>
-<header class="wrap top">
-  <div class="brand">
-    <h1>Overhead</h1>
-    <p class="place" id="place">Live aircraft around any point on Earth</p>
-  </div>
-  <form class="loc" id="locForm" autocomplete="off">
-    <button type="button" class="btn" id="gpsBtn" title="Use my current location">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>
-      My location
-    </button>
-    <input type="text" id="q" placeholder="City, or lat, lon" aria-label="City name or coordinates" enterkeyhint="search">
-    <button type="submit" class="btn primary" id="goBtn">Find planes</button>
-    <div class="opts">
-      <label>Distance in
-        <select id="unit"><option value="mi">miles</option><option value="km">kilometres</option><option value="nm">nautical miles</option></select>
-      </label>
-      <label><input type="checkbox" id="ground"> Include planes on the ground</label>
-      <button type="button" class="linkbtn" id="keyBtn" aria-expanded="false" aria-controls="keyPanel">Add free data key</button>
-    </div>
-    <p class="msg" id="msg" role="status"></p>
-  </form>
-</header>
-
-<style>
-.linkbtn{background:none;border:0;padding:0;min-height:32px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.keyp{margin-bottom:18px}
-.keyp form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px 28px;align-items:center;padding:18px 20px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
-@media(max-width:760px){.keyp form{grid-template-columns:minmax(0,1fr)}}
-.keyp h2{margin:0 0 4px;font-size:20px;line-height:1.2}
-.keyp p{margin:0;font-size:15px;color:var(--mute)}
-.keyp a{color:var(--ink);font-weight:600}
-.kf{display:flex;flex-wrap:wrap;gap:8px}
-.kf select,.kf input{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
-.kf input{flex:1 1 220px;font-family:ui-monospace,Menlo,Consolas,monospace}
-.keyp .msg{grid-column:1/-1}
-.keyp form+form{margin-top:10px}
-.keyp .opt{font:600 12px 'Inter Tight',sans-serif;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);vertical-align:middle;margin-left:6px}
-.kstore{margin:8px 2px 0;font-size:13px;color:var(--mute)}
-</style>
-<section class="wrap keyp" id="keyPanel" hidden>
-  <form id="keyForm" autocomplete="off">
-    <div>
-      <h2>Live positions key</h2>
-      <p>A browser page can only read flight feeds that allow it. FlyItalyADSB does, and its key is free: enter your email at <a href="https://flyitalyadsb.com/en/dati/api/" target="_blank" rel="noopener">flyitalyadsb.com/en/dati/api</a> and the key arrives within seconds.</p>
-    </div>
-    <div class="kf">
-      <select id="prov" aria-label="Data provider"><option value="flyitaly">FlyItalyADSB (recommended)</option><option value="airplaneslive">airplanes.live (500 requests a day)</option></select>
-      <input type="text" id="keyIn" placeholder="Paste API key" spellcheck="false" autocomplete="off" aria-label="Live positions API key">
-      <button class="btn primary" type="submit">Save key</button>
-      <button class="btn" type="button" id="keyDel">Remove</button>
-    </div>
-    <p class="msg" id="keyMsg" role="status"></p>
-  </form>
-  <form id="alForm" autocomplete="off">
-    <div>
-      <h2>Routes key <span class="opt">recommended</span></h2>
-      <p>Free route databases are often years out of date, because airlines reuse flight numbers. For today's real origin and destination, add a free Airlabs key from <a href="https://airlabs.co/signup" target="_blank" rel="noopener">airlabs.co/signup</a>. Overhead spends one lookup only when a new airliner becomes the featured one, and remembers each route for a few hours.</p>
-    </div>
-    <div class="kf">
-      <input type="text" id="alIn" placeholder="Paste Airlabs API key" spellcheck="false" autocomplete="off" aria-label="Airlabs API key">
-      <button class="btn primary" type="submit">Save key</button>
-      <button class="btn" type="button" id="alDel">Remove</button>
-    </div>
-    <p class="msg" id="alMsg" role="status"></p>
-  </form>
-  <p class="kstore">Keys are stored only in this browser.</p>
-</section>
-
-<style>
-.band{--a-bg:#1c2632;--a-ink:#fff;--a-ac:#8fb6e0;background:var(--a-bg);color:var(--a-ink);transition:background-color .7s ease,color .7s ease}
-.band .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 40px;align-items:center;padding-block:30px 34px;min-height:440px}
-@media(max-width:860px){.band .wrap{grid-template-columns:minmax(0,1fr);min-height:0}}
 .dim{color:color-mix(in srgb,var(--a-ink) 72%,transparent)}
-.hh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+#hero{margin-top:14px}
+.hh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 .chip{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--a-ink) 14%,transparent);font-size:14px;font-weight:600}
 .chip i{width:8px;height:8px;border-radius:50%;background:var(--a-ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--a-ac) 35%,transparent)}
 .ghost{height:34px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--a-ink) 40%,transparent);background:transparent;font-size:14px;font-weight:600}
-.airline{font-size:clamp(22px,3vw,30px);line-height:1.1;font-weight:700;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.airline{font-size:clamp(20px,6.4cqi,30px);line-height:1.1;font-weight:700;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
 .airline .code{font:600 14px 'Inter Tight',sans-serif;padding:3px 8px;border-radius:6px;background:var(--a-ac);color:var(--a-bg);letter-spacing:.04em}
 .opnote{margin:4px 0 0;font-size:15px}
-.flt{margin:6px 0 4px;font-size:clamp(44px,7vw,68px);line-height:1;font-weight:800;letter-spacing:-.01em}
-.meta{font-size:16px;margin:0 0 22px}
-.empty h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px}
+.flt{margin:6px 0 4px;font-size:clamp(42px,15cqi,74px);line-height:1;font-weight:800;letter-spacing:-.01em}
+.meta{font-size:16px;margin:0 0 18px}
+.empty h2{font-size:clamp(28px,8.5cqi,42px);line-height:1.08;margin:6px 0 10px}
 .empty p{margin:0;max-width:52ch;font-size:17px}
-</style>
-<section class="band" id="band" aria-live="polite">
-  <div class="wrap">
-    <div id="hero">
-      <div class="empty">
-        <h2>Pick a spot to scan the sky</h2>
-        <p class="dim">Use your location, or type a city or coordinates. Overhead finds the nearest airliner and the ten closest aircraft of any kind.</p>
-      </div>
-    </div>
-    <div class="scope"><svg id="radar" role="img" aria-label="Radar view of nearby aircraft" width="100%"></svg></div>
-  </div>
-</section>
-
-<style>
-.route{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin:0 0 8px}
-.ap b{display:block;font-size:clamp(30px,4.4vw,42px);line-height:1;font-weight:700;letter-spacing:.01em}
-.ap span{display:block;font-size:14px;margin-top:4px;max-width:16ch}
+.route{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin:0 0 6px}
+.ap b{display:block;font-size:clamp(28px,10cqi,44px);line-height:1;font-weight:700;letter-spacing:.01em}
+.ap span{display:block;font-size:14px;margin-top:4px;max-width:15ch}
 .ap em{display:block;font-style:normal;font-size:13px;margin-top:2px;white-space:nowrap}
 .ap.r{text-align:right}.ap.r span{margin-left:auto}
 .trk{position:relative;height:28px}
@@ -147,69 +124,171 @@ a{color:inherit}
 .trk .ln i{position:absolute;inset:0 auto 0 0;background:var(--a-ac);border-radius:2px}
 .trk.warn .ln{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--a-ink) 40%,transparent) 0 6px,transparent 6px 11px)}
 .trk svg{position:absolute;top:2px;width:24px;height:24px;margin-left:-12px;fill:var(--a-ac);transform:rotate(90deg)}
-.trk small{position:absolute;top:30px;left:0;right:0;text-align:center;font-size:13px;white-space:nowrap}
-.rstat{display:flex;gap:8px;align-items:flex-start;margin:26px 0 22px;font-size:15px;line-height:1.4;max-width:60ch}
+.trk small{position:absolute;top:30px;left:-40px;right:-40px;text-align:center;font-size:13px;white-space:nowrap}
+@container (max-width:380px){.trk small{display:none}}
+.rstat{display:flex;gap:8px;align-items:flex-start;margin:22px 0 18px;font-size:15px;line-height:1.4;max-width:62ch}
 .rstat svg{flex:none;width:18px;height:18px;margin-top:1px}
 .rstat.warn{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#f59e0b 22%,transparent)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border-top:1px solid color-mix(in srgb,var(--a-ink) 22%,transparent)}
-.stats div{padding:12px 12px 12px 0;border-bottom:1px solid color-mix(in srgb,var(--a-ink) 22%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;border-top:1px solid color-mix(in srgb,var(--a-ink) 22%,transparent)}
+.stats div{padding:11px 12px 11px 0;border-bottom:1px solid color-mix(in srgb,var(--a-ink) 22%,transparent)}
 .stats dt{font-size:13px;font-weight:600}
-.stats dd{margin:2px 0 0;font-size:22px;font-weight:700;line-height:1.15}
+.stats dd{margin:2px 0 0;font-size:clamp(19px,5.6cqi,22px);font-weight:700;line-height:1.15}
 .stats dd small{display:block;font-size:13px;font-weight:500;margin-top:2px}
 .stats .wide{grid-column:span 2}
-@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.hf{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px;font-size:15px}
+@container (min-width:540px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hf{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:16px;font-size:15px}
 .hf a{font-weight:600;text-underline-offset:3px}
 .ph{display:flex;gap:10px;align-items:center;text-decoration:none}
 .ph img{width:96px;height:64px;object-fit:cover;border-radius:8px;background:color-mix(in srgb,var(--a-ink) 12%,transparent)}
 .ph small{font-size:13px}
-.scope{width:100%;max-width:470px;justify-self:center}
-#radar{display:block;overflow:visible}
+#radar{display:block;overflow:visible;max-width:100%}
 #radar .pulse{animation:pulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{from{opacity:.7;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
+/* short screens with side-by-side panes: tighter hero so more fits without scrolling */
+@media (min-width:860px) and (min-height:520px) and (max-height:820px),(min-width:600px) and (orientation:landscape) and (max-height:519px),(vertical-viewport-segments:2),(horizontal-viewport-segments:2){
+  #hero{margin-top:6px}.hh{margin-bottom:8px}.flt{font-size:clamp(40px,13cqi,60px);margin:4px 0 2px}.meta{margin-bottom:10px}
+  .rstat{margin:14px 0 10px;font-size:14px}.stats div{padding:7px 10px 7px 0}.hf{margin-top:10px}.ph img{width:72px;height:48px}
+}
+@media (min-width:860px) and (min-height:520px),(min-width:600px) and (orientation:landscape){
+  @container (max-width:539px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+}
 </style>
+<div class="app" id="app">
+  <section class="hero band" id="heroCol" aria-live="polite">
+    <header class="bar">
+      <div class="brand">
+        <h1>Overhead</h1>
+        <p class="place dim" id="place">Live aircraft around you</p>
+      </div>
+      <div class="acts">
+        <button class="ib" id="gpsBtn" type="button" aria-label="Use my location" title="Use my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button>
+        <button class="ib" id="searchBtn" type="button" aria-label="Search a city or coordinates" title="Search" aria-expanded="false" aria-controls="locForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5.5 5.5"/></svg></button>
+        <button class="ib" id="setBtn" type="button" aria-label="Settings and data keys" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><i class="dot" id="setDot" hidden></i></button>
+      </div>
+    </header>
+    <form class="search" id="locForm" autocomplete="off" hidden>
+      <input type="text" id="q" placeholder="City, or lat, lon" aria-label="City name or coordinates" enterkeyhint="search">
+      <button type="submit" class="go" id="goBtn">Find</button>
+    </form>
+    <p class="msg" id="msg" role="status"></p>
+    <div id="hero">
+      <div class="empty">
+        <h2>Pick a spot to scan the sky</h2>
+        <p class="dim">Tap the location button to use where you are, or search a city or coordinates. Overhead finds the nearest airliner and the ten closest aircraft of any kind.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scope band"><svg id="radar" role="img" aria-label="Radar view of nearby aircraft"></svg></section>
+
+  <style>
+  .lh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:4px 20px;margin-bottom:12px}
+  .lh h2{margin:0;font-size:clamp(24px,6cqi,32px);line-height:1.05;letter-spacing:-.01em}
+  .lh p{margin:0;color:var(--mute);font-size:14px}
+  .rows{border-top:2px solid var(--ink)}
+  .row{width:100%;display:grid;grid-template-columns:28px 20px minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.9fr);grid-template-areas:"rk sw id ty al ds tg";gap:3px 12px;align-items:center;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+  @media (hover:hover){.row:hover{background:var(--soft)}}
+  .row[aria-pressed=true]{background:var(--soft);box-shadow:inset 4px 0 0 var(--ink)}
+  .rk{grid-area:rk;font-weight:700;color:var(--mute)}
+  .sw{grid-area:sw;width:18px;height:18px;border-radius:50%;background:var(--cb);box-shadow:inset 0 0 0 3px var(--ca),0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent)}
+  .id{grid-area:id}.id b{display:block;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.id small{display:block;color:var(--mute);font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ty{grid-area:ty;font-size:15px}
+  .al{grid-area:al;font-size:15px;font-weight:600}
+  .ds{grid-area:ds;font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .ds svg{width:14px;height:14px;flex:none;fill:currentColor}
+  .tg{grid-area:tg;justify-self:start;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+  .tg.com{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  @container (max-width:660px){.row{grid-template-columns:22px 18px minmax(0,1fr) auto;grid-template-areas:"rk sw id ds" "rk sw ty al";padding:11px 2px}.tg{display:none}.ty{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.al,.ds{justify-self:end}}
+  @container (max-width:359px){.id small{display:none}.row{padding:9px 2px 9px 8px;gap:2px 10px}.ds svg{width:12px;height:12px}}
+  .nolist{padding:20px 0;color:var(--mute)}
+  .foot{padding:12px 0 4px;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+  .foot .err{color:#c2410c}
+  .foot button{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:600;color:var(--ink)}
+  @media (min-width:860px) and (min-height:520px),(horizontal-viewport-segments:2),(vertical-viewport-segments:2){.foot{flex-wrap:nowrap}.foot #status{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.foot button{flex:none}}
+  </style>
+  <section class="list">
+    <div class="lh">
+      <h2>Ten closest aircraft</h2>
+      <p>Every type. Tap one to feature it.</p>
+    </div>
+    <div class="rows" id="rows"><p class="nolist">Waiting for a location.</p></div>
+    <div class="foot"><span id="status">Not scanning yet.</span><button id="refreshBtn" type="button" hidden>Refresh now</button></div>
+  </section>
+</div>
 
 <style>
-.list{padding-block:34px 20px}
-.lh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:6px 20px;margin-bottom:14px}
-.lh h2{margin:0;font-size:clamp(26px,3vw,34px);line-height:1.05;letter-spacing:-.01em}
-.lh p{margin:0;color:var(--mute);font-size:15px}
-.rows{border-top:2px solid var(--ink)}
-.row{width:100%;display:grid;grid-template-columns:30px 22px minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.8fr);grid-template-areas:"rk sw id ty al ds tg";gap:4px 14px;align-items:center;padding:12px 6px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
-.row:hover{background:var(--soft)}
-.row[aria-pressed=true]{background:var(--soft);box-shadow:inset 4px 0 0 var(--ink)}
-.rk{grid-area:rk;font-weight:700;color:var(--mute)}
-.sw{grid-area:sw;width:18px;height:18px;border-radius:50%;background:var(--sb);box-shadow:inset 0 0 0 3px var(--sa),0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent)}
-.id{grid-area:id}.id b{display:block;font-size:17px;line-height:1.2}.id small{display:block;color:var(--mute);font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ty{grid-area:ty;font-size:15px}
-.al{grid-area:al;font-size:15px;font-weight:600}
-.ds{grid-area:ds;font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
-.ds svg{width:14px;height:14px;flex:none;fill:currentColor}
-.tg{grid-area:tg;justify-self:start;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
-.tg.com{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-@media(max-width:760px){.row{grid-template-columns:24px 18px minmax(0,1fr) auto;grid-template-areas:"rk sw id ds" "rk sw ty al";padding:12px 2px}.tg{display:none}.ty{color:var(--mute);font-size:14px}.al,.ds{justify-self:end}}
-.nolist{padding:22px 0;color:var(--mute)}
+dialog.sheet{border:0;padding:0;border-radius:18px;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 24px 60px rgb(0 0 0/.35);overflow:hidden}
+dialog.sheet[open]{display:flex;flex-direction:column}
+dialog.sheet::backdrop{background:rgb(0 0 0/.5)}
+@media (max-width:599px){dialog.sheet{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:calc(100dvh - var(--st) - 16px)}}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.sh h2{margin:0;font-size:20px}
+.sh button{height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:700}
+.sbd{overflow-y:auto;padding:6px max(18px,var(--sr)) calc(var(--sb) + 22px) max(18px,var(--sl))}
+.sbd section{padding:16px 0;border-bottom:1px solid var(--line)}
+.sbd section:last-child{border-bottom:0}
+.sbd h3{margin:0 0 4px;font-size:17px}
+.sbd p{margin:0 0 10px;font-size:15px;color:var(--mute)}
+.sbd a{color:var(--ink);font-weight:600}
+.opt{font:600 12px 'Inter Tight',sans-serif;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);vertical-align:middle;margin-left:6px}
+.prefs{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.prefs label{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.prefs select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.prefs input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink)}
+.kf{display:flex;flex-wrap:wrap;gap:8px}
+.kf select,.kf input{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px}
+.kf input{flex:1 1 220px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.kf .btn{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.kf .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kmsg{margin:8px 0 0;font-size:14px;color:var(--ink)}
+.kmsg:empty{display:none}
+.about p{font-size:14px}
 </style>
-<section class="wrap list">
-  <div class="lh">
-    <h2>Ten closest aircraft</h2>
-    <p>Every type: airline, private, military, helicopter. Tap one to feature it.</p>
+<dialog class="sheet" id="settings" aria-labelledby="setTitle">
+  <div class="sh"><h2 id="setTitle">Settings</h2><button type="button" id="setClose">Done</button></div>
+  <div class="sbd">
+    <section class="prefs">
+      <label>Distance in
+        <select id="unit"><option value="mi">miles</option><option value="km">kilometres</option><option value="nm">nautical miles</option></select>
+      </label>
+      <label><input type="checkbox" id="ground"> Include planes on the ground</label>
+    </section>
+    <section id="keysSec">
+      <form id="keyForm" autocomplete="off">
+        <h3>Live positions key</h3>
+        <p>A browser page can only read flight feeds that allow it. FlyItalyADSB does, and its key is free: enter your email at <a href="https://flyitalyadsb.com/en/dati/api/" target="_blank" rel="noopener">flyitalyadsb.com/en/dati/api</a> and the key arrives within seconds.</p>
+        <div class="kf">
+          <select id="prov" aria-label="Data provider"><option value="flyitaly">FlyItalyADSB (recommended)</option><option value="airplaneslive">airplanes.live (500 requests a day)</option></select>
+          <input type="text" id="keyIn" placeholder="Paste API key" spellcheck="false" autocomplete="off" aria-label="Live positions API key">
+          <button class="btn primary" type="submit">Save</button>
+          <button class="btn" type="button" id="keyDel">Remove</button>
+        </div>
+        <p class="kmsg" id="keyMsg" role="status"></p>
+      </form>
+    </section>
+    <section>
+      <form id="alForm" autocomplete="off">
+        <h3>Routes key <span class="opt">recommended</span></h3>
+        <p>Free route databases are often years out of date, because airlines reuse flight numbers. For today's real origin and destination, add a free Airlabs key from <a href="https://airlabs.co/signup" target="_blank" rel="noopener">airlabs.co/signup</a>. Overhead spends one lookup only when a new airliner becomes the featured one, and remembers each route for a few hours.</p>
+        <div class="kf">
+          <input type="text" id="alIn" placeholder="Paste Airlabs API key" spellcheck="false" autocomplete="off" aria-label="Airlabs API key">
+          <button class="btn primary" type="submit">Save</button>
+          <button class="btn" type="button" id="alDel">Remove</button>
+        </div>
+        <p class="kmsg" id="alMsg" role="status"></p>
+      </form>
+    </section>
+    <section id="installSec">
+      <h3>Put Overhead on your Home Screen</h3>
+      <p>In Safari, tap Share, then Add to Home Screen. It opens full screen like an app. A Home Screen app keeps its own settings, so paste your keys once more there.</p>
+    </section>
+    <section class="about">
+      <h3>About the data</h3>
+      <p>Positions are live ADS-B and MLAT reports from FlyItalyADSB (or airplanes.live) with your key, or from the OpenSky Network without one. Origins and destinations come from today's schedule via Airlabs when you add a routes key, otherwise from the adsbdb.com callsign database. Either way each route is checked against the plane's position and heading, and a route that doesn't fit is shown as unverified rather than hidden.</p>
+      <p>"Commercial" means a flight using an airline's ICAO callsign (passenger or cargo). Airline colours and typefaces are approximations for recognition only. Photos courtesy of airport-data.com via adsbdb. Keys are stored only on this device.</p>
+    </section>
   </div>
-  <div class="rows" id="rows"><p class="nolist">Waiting for a location.</p></div>
-</section>
-
-<style>
-.foot{padding-block:10px 40px;color:var(--mute);font-size:14px}
-.status{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:14px;color:var(--ink)}
-.status .btn{height:36px;font-size:14px}
-.status .err{color:#c2410c}
-.foot p{margin:0 0 8px;max-width:90ch}
-</style>
-<footer class="wrap foot">
-  <div class="status"><span id="status">Not scanning yet.</span><button class="btn" id="refreshBtn" type="button" hidden>Refresh now</button></div>
-  <p>Positions are live ADS-B and MLAT reports from FlyItalyADSB (or airplanes.live) with your key, or from the OpenSky Network without one. Origins and destinations come from today's schedule via Airlabs when you add a routes key, otherwise from the adsbdb.com callsign database. Either way each route is checked against the plane's position and heading. Flight numbers get reused, so a route that doesn't fit is shown as unverified rather than hidden.</p>
-  <p>"Commercial" means a flight using an airline's ICAO callsign (passenger or cargo). Airline colours and typefaces are approximations for recognition only. Photos courtesy of airport-data.com via adsbdb.</p>
-</footer>
+</dialog>
 
 <script type="text/plain" id="airports">
 AAA|NTGA|-17.353|-145.51|Anaa
@@ -4418,6 +4497,11 @@ function lum(hex) {
   return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
 }
 const inkFor = bg => lum(bg) > 0.25 ? '#0b1220' : '#ffffff';
+const DASH_MQ = '(min-width:860px) and (min-height:520px)';
+function setThemeColor(bg) {
+  const m = document.querySelector('meta[name=theme-color]'); if (!m) return;
+  m.content = matchMedia(DASH_MQ).matches ? getComputedStyle(document.body).backgroundColor : bg;
+}
 const store = {
   get(k, d) { try { const v = localStorage.getItem('overhead.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('overhead.' + k, JSON.stringify(v)); } catch (e) {} }
@@ -4677,18 +4761,19 @@ const ICON_INFO = '<svg viewBox="0 0 20 20" fill="currentColor"><circle cx="10" 
 
 /* ---------- render: hero ---------- */
 function renderHero(f, mode) {
-  const band = $('#band'), hero = $('#hero');
+  const band = $('#app'), hero = $('#hero');
   const pal = palette(f);
   band.style.setProperty('--a-bg', pal.bg);
   band.style.setProperty('--a-ink', pal.bg.startsWith('#') ? inkFor(pal.bg) : '#ffffff');
   band.style.setProperty('--a-ac', pal.ac);
+  setThemeColor(pal.bg);
   if (!state.loc) return;
   if (!f) {
     hero.innerHTML = state.loading && !state.updated
       ? `<div class="empty"><h2>Scanning the sky…</h2><p class="dim">Pulling live transponder data around ${esc(state.loc.label)}.</p></div>`
       : state.needKey && !state.updated
-      ? `<div class="empty"><h2>One step left: a free data key</h2><p class="dim">The keyless feed didn’t answer from this browser. Get a free FlyItalyADSB key (email in, key out, under a minute) and paste it in the box above. Overhead remembers it.</p></div>`
-      : `<div class="empty"><h2>No airliners in range</h2><p class="dim">${state.error && !state.updated ? esc(state.error) : 'Nothing flying with an airline callsign within ' + fmtDist(state.radius) + ' right now. The closest aircraft of any kind are listed below.'}</p></div>`;
+      ? `<div class="empty"><h2>One step left: a free data key</h2><p class="dim">The keyless feed didn’t answer from this browser. Get a free FlyItalyADSB key (email in, key out, under a minute) and paste it in Settings. Overhead remembers it.</p></div>`
+      : `<div class="empty"><h2>No airliners in range</h2><p class="dim">${state.error && !state.updated ? esc(state.error) : 'Nothing flying with an airline callsign within ' + fmtDist(state.radius) + ' right now. The ten closest aircraft of any kind are still listed.'}</p></div>`;
     return;
   }
   const rt = evalRoute(f);
@@ -4711,7 +4796,7 @@ function renderHero(f, mode) {
       <div class="ap r"><b>${esc(apLabel(rt.d))}</b><span class="dim">${esc(apCity(rt.d))}</span>${schedTime(rt, 'arr')}</div>
     </div>`;
     const srcName = rt.src === 'airlabs' ? 'Today\u2019s schedule (Airlabs)' : 'The adsbdb route database';
-    const tip = !state.alKey ? ' Add a free Airlabs routes key (Keys, above) to get today\u2019s schedule.' : '';
+    const tip = !state.alKey ? ' Add a free Airlabs routes key in Settings to get today\u2019s schedule.' : '';
     route += warn
       ? `<p class="rstat warn">${ICON_WARN}<span>${srcName} lists ${esc(apLabel(rt.o))} → ${esc(apLabel(rt.d))}, but the plane's ${rt.why === 'heading' ? 'heading points away from ' + esc(apLabel(rt.d)) : 'position is well off that route'}.${rt.revFits ? ` Its track does fit the reverse trip, ${esc(apLabel(rt.d))} → ${esc(apLabel(rt.o))}.` : ''} Flight numbers get reused, so treat this route as unverified.${tip}</span></p>`
       : `<p class="rstat dim">${ICON_OK}<span>${rt.src === 'airlabs' ? 'From today\u2019s schedule (Airlabs), and it matches the plane\u2019s live position and heading.' : 'From the adsbdb route database; it matches the plane\u2019s live position and heading.' + tip}</span></p>`;
@@ -4725,16 +4810,16 @@ function renderHero(f, mode) {
   const cells = [
     ['Altitude', altText(f), vrText(f)],
     ['Ground speed', f.gs == null ? 'n/a' : fmtN(f.gs) + ' kt', f.gs == null ? '' : fmtN(f.gs * 1.150779) + ' mph'],
-    ['Distance from you', fmtDist(f.dist), `${compass(f.brg)} · bearing ${Math.round(f.brg)}°`],
-    ['Look up', el == null ? '—' : el < 0 ? 'Below horizon' : '≈ ' + Math.round(el) + '°', el == null || el < 0 ? '' : 'above horizon, toward ' + compass(f.brg)],
+    ['Distance', fmtDist(f.dist), `${compass(f.brg)} · ${Math.round(f.brg)}° from you`],
+    ['Look up', el == null ? '—' : el < 0 ? 'Below horizon' : '≈ ' + Math.round(el) + '°', el == null || el < 0 ? '' : 'toward ' + compass(f.brg)],
     ['Aircraft', typeName(f), [reg, f.type].filter(Boolean).join(' · '), 'wide'],
     ['Heading', f.track == null ? 'n/a' : Math.round(f.track) + '°', f.track == null ? '' : 'flying ' + compass(f.track)]
   ];
   const emergency = ['7500', '7600', '7700'].includes(f.squawk);
   if (rt.status === 'ok' && f.gs > 60 && rt.dD > 5 && !emergency) {
     const h = rt.dD / f.gs; const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
-    cells.push(['To destination', (hh ? hh + 'h ' : '') + mm + 'm', 'estimate at current speed']);
-  } else if (f.squawk) cells.push(['Squawk', f.squawk, emergency ? 'Emergency code' : 'Transponder code']);
+    cells.push(['To destination', (hh ? hh + 'h ' : '') + mm + 'm', 'at current speed']);
+  } else if (f.squawk) cells.push(['Squawk', f.squawk, emergency ? 'Emergency code' : 'Transponder']);
 
   const photo = info.photo && /^https:\/\//.test(info.photo)
     ? `<a class="ph" href="${esc(/^https:\/\//.test(info.photoLink) ? info.photoLink : info.photo)}" target="_blank" rel="noopener"><img src="${esc(info.photo)}" alt="Photo of ${esc(reg || 'this aircraft')}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><small class="dim">Photo of ${esc(reg || 'this airframe')}<br>airport-data.com</small></a>`
@@ -4764,7 +4849,7 @@ function renderList(top, f) {
     const vr = !n.onGround && n.vr != null && Math.abs(n.vr) >= 250 ? (n.vr > 0 ? ' ↑' : ' ↓') : '';
     return `<button class="row" type="button" data-hex="${esc(n.hex)}" aria-pressed="${f && f.hex === n.hex}">
       <span class="rk">${i + 1}</span>
-      <span class="sw" style="--sb:${esc(pal.bg)};--sa:${esc(pal.ac)}"></span>
+      <span class="sw" style="--cb:${esc(pal.bg)};--ca:${esc(pal.ac)}"></span>
       <span class="id"><b>${esc(ident(n))}</b><small>${esc(who + rtxt)}</small></span>
       <span class="ty">${esc(typeName(n))}</span>
       <span class="al">${esc(altText(n) + vr)}</span>
@@ -4778,9 +4863,12 @@ function renderList(top, f) {
 let lastRadar = {top: [], f: null};
 function drawRadar(top, f) {
   lastRadar = {top, f};
-  const svg = $('#radar');
-  const W = Math.max(260, Math.min(470, svg.clientWidth || 320));
-  svg.setAttribute('viewBox', `0 0 ${W} ${W}`); svg.style.height = W + 'px';
+  const svg = $('#radar'), box = svg.parentElement, cs = getComputedStyle(box);
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  let W = box.clientWidth - padX;
+  if (cs.getPropertyValue('--fit').trim() === '1') W = Math.min(W, box.clientHeight - padY);
+  W = Math.round(Math.max(200, Math.min(560, W)));
+  svg.setAttribute('viewBox', `0 0 ${W} ${W}`); svg.style.width = W + 'px'; svg.style.height = W + 'px';
   const c = W / 2, R = c - 26, u = UNITS[state.unit];
   const shown = top.slice(); if (f && !shown.includes(f)) shown.push(f);
   const maxU = Math.max(0.5, ...shown.map(n => n.dist)) * u.f * 1.1;
@@ -4836,7 +4924,7 @@ function render() {
   const {top, f, mode} = views();
   renderHero(f, mode);
   renderList(top, f);
-  if (state.loc) drawRadar(top, f);
+  drawRadar(top, f);
   renderStatus();
 }
 function renderStatus() {
@@ -4971,6 +5059,7 @@ $('#locForm').addEventListener('submit', async e => {
   const loc = await geocode(q);
   btn.removeAttribute('aria-busy');
   if (!loc) { say('Couldn’t find “' + q + '”. Try adding the state or country, or enter coordinates.'); return; }
+  $('#locForm').hidden = true; $('#searchBtn').setAttribute('aria-expanded', 'false'); $('#q').blur();
   setLoc(loc);
 });
 $('#unit').value = state.unit;
@@ -4978,10 +5067,26 @@ $('#unit').addEventListener('change', e => { state.unit = e.target.value; store.
 $('#ground').checked = state.ground;
 $('#ground').addEventListener('change', e => { state.ground = e.target.checked; store.set('ground', state.ground); render(); });
 $('#refreshBtn').addEventListener('click', () => refresh());
-function keyLabel() { $('#keyBtn').textContent = !state.key ? 'Add free data keys' : 'Keys: ' + PROVIDERS[state.provider].name + (state.alKey ? ' + Airlabs' : ' (add routes key)'); }
-function openKeyPanel() { const p = $('#keyPanel'); if (!p.hidden) return; p.hidden = false; $('#keyBtn').setAttribute('aria-expanded', 'true'); $('#prov').value = state.provider; $('#keyIn').value = state.key; $('#alIn').value = state.alKey; }
-function closeKeyPanel() { $('#keyPanel').hidden = true; $('#keyBtn').setAttribute('aria-expanded', 'false'); }
-$('#keyBtn').addEventListener('click', () => { if ($('#keyPanel').hidden) { openKeyPanel(); $('#keyIn').focus(); } else closeKeyPanel(); });
+function keyLabel() { $('#setDot').hidden = !!(state.key && state.alKey); }
+const dlg = $('#settings');
+function openSettings(focusKeys) {
+  if (!dlg.open) {
+    $('#prov').value = state.provider; $('#keyIn').value = state.key; $('#alIn').value = state.alKey;
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
+  }
+  if (focusKeys) $('#keysSec').scrollIntoView({block: 'start'});
+}
+function openKeyPanel() { if (state.keyPrompted) return; state.keyPrompted = true; openSettings(true); }
+function closeKeyPanel() { if (dlg.open) dlg.close(); }
+$('#setBtn').addEventListener('click', () => openSettings(false));
+$('#setClose').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+$('#installSec').hidden = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+$('#searchBtn').addEventListener('click', () => {
+  const f = $('#locForm'), open = f.hidden;
+  f.hidden = !open; $('#searchBtn').setAttribute('aria-expanded', String(open));
+  if (open) $('#q').focus();
+});
 $('#keyForm').addEventListener('submit', async e => {
   e.preventDefault();
   const k = $('#keyIn').value.trim();
@@ -5014,7 +5119,7 @@ $('#rows').addEventListener('click', e => {
   state.selected = b.dataset.hex; render();
   const lookup = state.all.find(n => n.hex === state.selected);
   if (lookup) { if (lookup.prefix) { lookupRoutes([lookup]).then(scheduleRender); lookupSchedule(lookup).then(scheduleRender); } lookupAircraft(lookup.hex).then(scheduleRender); }
-  if (window.innerWidth < 860) $('#band').scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (!matchMedia(DASH_MQ).matches) $('#heroCol').scrollIntoView({behavior: 'smooth', block: 'start'});
 });
 $('#radar').addEventListener('click', e => {
   const g = e.target.closest('[data-hex]'); if (!g) return;
@@ -5022,9 +5127,10 @@ $('#radar').addEventListener('click', e => {
   const n = state.all.find(x => x.hex === state.selected);
   if (n) { if (n.prefix) { lookupRoutes([n]).then(scheduleRender); lookupSchedule(n).then(scheduleRender); } lookupAircraft(n.hex).then(scheduleRender); }
 });
-$('#band').addEventListener('click', e => { if (e.target.closest('#backBtn')) { state.selected = null; render(); } });
-const ro = new ResizeObserver(() => { if (state.loc) drawRadar(lastRadar.top, lastRadar.f); });
-ro.observe($('#radar'));
+$('#app').addEventListener('click', e => { if (e.target.closest('#backBtn')) { state.selected = null; render(); } });
+const ro = new ResizeObserver(() => drawRadar(lastRadar.top, lastRadar.f));
+ro.observe($('.scope'));
+addEventListener('resize', () => setThemeColor(palette(views().f).bg));
 
 /* ---------- start ---------- */
 const params = new URLSearchParams(location.search);
